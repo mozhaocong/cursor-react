@@ -1,0 +1,7 @@
+{
+  "extends": "@ht/react-cli/tsconfig.json",
+  "include": ["src"],
+  "compilerOptions": {
+    "baseUrl": "."
+  }
+}
