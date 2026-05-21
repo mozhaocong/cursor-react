@@ -6,6 +6,7 @@ const ImageCompression = lazy(() => import('@/view/imageCompression'))
 const PdfCompression = lazy(() => import('@/view/pdfCompression'))
 const NodeOperate = lazy(() => import('@/view/NodeOperate'))
 const OpenAi = lazy(() => import('@/view/OpenAi'))
+const Agent = lazy(() => import('@/view/Agent'))
 export default {
   children: [
     { path: '/', element: <Index />, name: 'Index', title: '首页' },
@@ -48,6 +49,16 @@ export default {
       ),
       name: 'OpenAi',
       title: 'OpenAi',
+    },
+    {
+      path: '/agent',
+      element: (
+        <Suspense fallback={<div>Loading...</div>}>
+          <Agent />
+        </Suspense>
+      ),
+      name: 'Agent',
+      title: 'AI Agent',
     },
   ],
 }
