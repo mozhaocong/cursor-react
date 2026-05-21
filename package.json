@@ -6,6 +6,7 @@
     "sever": "tsCli hono-server -e ./dist"
   },
   "dependencies": {
+    "@ai-sdk/react": "^3.0.187",
     "@ht/components-antd-6": "^1.0.0",
     "@ht/components-antd-6-common": "^1.0.0",
     "@ht/components-form-pro-6": "^1.0.0",
@@ -22,7 +23,9 @@
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^4.10.38",
     "pica": "^9.0.1",
-    "react": "^18"
+    "react": "^18",
+    "react-markdown": "^10.1.0",
+    "zod": "^4.4.3"
   },
   "name": "react",
   "version": "1.0.0",
