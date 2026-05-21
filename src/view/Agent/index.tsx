@@ -1,30 +1,51 @@
 import { useChat } from '@ai-sdk/react'
 import { Button, Input, Tag } from 'antd'
-import { TextStreamChatTransport } from 'ai'
-import { memo, useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 
+import { FlowChartModal } from './flow-chart'
+import {
+  AGENT_API_URL,
+  AGENT_TOOLS,
+  emptyTokenUsage,
+  getMessageText,
+  mergeTokenUsage,
+  type AgentRunTrace,
+  type TokenUsageStats,
+  type TraceStep,
+} from './shared'
+import { AgentDebugChatTransport } from './transport'
+import { RunTracePanel } from './trace-panel'
 import style from './index.module.less'
 
 const { TextArea } = Input
 
-const transport = new TextStreamChatTransport({
-  api: 'http://localhost:3015/openAi/agent',
-})
-
-const TOOLS = [
-  { icon: '🕐', name: '查询时间', desc: '获取当前日期和时间', example: '现在是几点？' },
-  { icon: '🧮', name: '数学计算', desc: '计算复杂数学表达式', example: '帮我计算 (128 * 37 + 456) / 12' },
-  { icon: '🌤️', name: '天气查询', desc: '联网搜索实时天气', example: '广州今天天气怎么样？' },
-]
-
-const getMessageText = (parts: { type: string; text?: string }[]) =>
-  parts
-    .filter((p): p is { type: 'text'; text: string } => p.type === 'text')
-    .map((p) => p.text)
-    .join('')
-
 const Agent = () => {
+  const [trace, setTrace] = useState<AgentRunTrace | null>(null)
+  const [liveSteps, setLiveSteps] = useState<TraceStep[]>([])
+  const [liveUsage, setLiveUsage] = useState<TokenUsageStats | null>(null)
+  const [sessionUsage, setSessionUsage] = useState<TokenUsageStats>(emptyTokenUsage())
+
+  const transport = useMemo(
+    () =>
+      new AgentDebugChatTransport({
+        api: AGENT_API_URL,
+        onTrace: (t) => {
+          setTrace(t)
+          setLiveSteps(t.steps)
+          setLiveUsage(t.usage)
+          setSessionUsage((prev) => mergeTokenUsage(prev, t.usage))
+        },
+        onTraceStep: (step) => {
+          setLiveSteps((prev) => [...prev, step])
+        },
+        onTraceUsage: (usage) => {
+          setLiveUsage(usage)
+        },
+      }),
+    []
+  )
+
   const { messages, sendMessage, status, error } = useChat({ transport })
 
   const [input, setInput] = useState('')
@@ -38,6 +59,9 @@ const Agent = () => {
   const submit = (text?: string) => {
     const msg = (text ?? input).trim()
     if (!msg || isLoading) return
+    setLiveSteps([])
+    setLiveUsage(null)
+    setTrace(null)
     sendMessage({ text: msg })
     setInput('')
   }
@@ -54,112 +78,132 @@ const Agent = () => {
 
   return (
     <div className={style.page}>
-      {/* 顶部导航 */}
       <div className={style.header}>
         <div className={style.headerLeft}>
           <span className={style.headerDot} />
           <span className={style.headerTitle}>AI Agent</span>
-          <Tag color="green" className={style.headerTag}>在线</Tag>
+          <Tag color="green" className={style.headerTag}>
+            在线
+          </Tag>
+          {isLoading && liveSteps.length > 0 && (
+            <Tag color="processing">{liveSteps.length} 步</Tag>
+          )}
+          {(liveUsage?.totalTokens ?? trace?.usage.totalTokens ?? 0) > 0 && (
+            <Tag color="geekblue">
+              本轮 {(liveUsage ?? trace?.usage)?.totalTokens.toLocaleString('zh-CN')} tok
+            </Tag>
+          )}
+          {sessionUsage.totalTokens > 0 && (
+            <Tag color="default">
+              累计 {sessionUsage.totalTokens.toLocaleString('zh-CN')} tok
+            </Tag>
+          )}
         </div>
-        <span className={style.headerSub}>GPT-5.5 · 多步推理 · 工具调用</span>
+        <div className={style.headerRight}>
+          <FlowChartModal trace={trace} steps={liveSteps} loading={isLoading} size="small" />
+          <span className={style.headerSub}>GPT-5.5 · Token 统计 · 运行观测</span>
+        </div>
       </div>
 
-      {/* 消息区域 */}
-      <div className={style.messages}>
-        {/* 欢迎屏 */}
-        {!hasMessages && (
-          <div className={style.welcome}>
-            <div className={style.welcomeIcon}>🤖</div>
-            <h2 className={style.welcomeTitle}>我是 AI Agent</h2>
-            <p className={style.welcomeDesc}>我可以主动调用工具来帮你完成任务，而不仅仅是回答问题。</p>
-
-            {/* 工具卡片 */}
-            <div className={style.toolGrid}>
-              {TOOLS.map((t) => (
-                <button
-                  key={t.name}
-                  className={style.toolCard}
-                  onClick={() => submit(t.example)}
-                >
-                  <span className={style.toolIcon}>{t.icon}</span>
-                  <div>
-                    <div className={style.toolName}>{t.name}</div>
-                    <div className={style.toolDesc}>{t.desc}</div>
-                  </div>
-                </button>
-              ))}
-            </div>
-
-            {/* 示例问题 */}
-            <div className={style.examples}>
-              <p className={style.examplesLabel}>点击试试 →</p>
-              <div className={style.exampleBtns}>
-                {TOOLS.map((t) => (
+      <div className={style.body}>
+        <div className={style.messages}>
+          {!hasMessages && (
+            <div className={style.welcome}>
+              <div className={style.welcomeIcon}>🤖</div>
+              <h2 className={style.welcomeTitle}>我是 AI Agent</h2>
+              <p className={style.welcomeDesc}>
+                我可以主动调用工具来帮你完成任务。右侧可查看 LLM 输入、输出、Token 与原始请求数据。
+              </p>
+              <div className={style.toolGrid}>
+                {AGENT_TOOLS.map((t) => (
                   <button
-                    key={t.example}
-                    className={style.exampleBtn}
+                    key={t.name}
+                    className={style.toolCard}
                     onClick={() => submit(t.example)}
                   >
-                    {t.example}
+                    <span className={style.toolIcon}>{t.icon}</span>
+                    <div>
+                      <div className={style.toolName}>{t.name}</div>
+                      <div className={style.toolDesc}>{t.desc}</div>
+                    </div>
                   </button>
                 ))}
-                <button
-                  className={style.exampleBtn}
-                  onClick={() => submit('现在几点？帮我计算 (99 * 88) / 7，顺便告诉我上海的天气')}
-                >
-                  三件事一起做 🚀
-                </button>
+              </div>
+              <div className={style.examples}>
+                <p className={style.examplesLabel}>点击试试 →</p>
+                <div className={style.exampleBtns}>
+                  {AGENT_TOOLS.map((t) => (
+                    <button
+                      key={t.example}
+                      className={style.exampleBtn}
+                      onClick={() => submit(t.example)}
+                    >
+                      {t.example}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* 对话消息 */}
-        {messages.map((msg) => {
-          const text = getMessageText(msg.parts as { type: string; text?: string }[])
-          return msg.role === 'user' ? (
-            <div key={msg.id} className={style.userRow}>
-              <div className={style.userBubble}>{text}</div>
-            </div>
-          ) : (
-            <div key={msg.id} className={style.aiRow}>
+          {messages.map((msg) => {
+            const text = getMessageText(msg.parts as { type: string; text?: string }[])
+            return msg.role === 'user' ? (
+              <div key={msg.id} className={style.userRow}>
+                <div className={style.userBubble}>{text}</div>
+              </div>
+            ) : (
+              <div key={msg.id} className={style.aiRow}>
+                <div className={style.aiAvatar}>🤖</div>
+                <div className={style.aiContent}>
+                  <ReactMarkdown>{text}</ReactMarkdown>
+                  {isLoading && msg.id === messages.at(-1)?.id && (
+                    <span className={style.cursor} />
+                  )}
+                </div>
+              </div>
+            )
+          })}
+
+          {isLoading && lastIsUser && (
+            <div className={style.aiRow}>
               <div className={style.aiAvatar}>🤖</div>
-              <div className={style.aiContent}>
-                <ReactMarkdown>{text}</ReactMarkdown>
-                {isLoading && msg.id === messages.at(-1)?.id && (
-                  <span className={style.cursor} />
-                )}
+              <div className={style.thinkingBubble}>
+                <span className={style.thinkingDots}>
+                  <span />
+                  <span />
+                  <span />
+                </span>
+                <span className={style.thinkingText}>正在调用工具思考中...</span>
               </div>
             </div>
-          )
-        })}
+          )}
 
-        {/* 工具调用等待 */}
-        {isLoading && lastIsUser && (
-          <div className={style.aiRow}>
-            <div className={style.aiAvatar}>🤖</div>
-            <div className={style.thinkingBubble}>
-              <span className={style.thinkingDots}>
-                <span />
-                <span />
-                <span />
-              </span>
-              <span className={style.thinkingText}>正在调用工具思考中...</span>
+          {error && (
+            <div className={style.errorRow}>
+              <div className={style.aiAvatar}>🤖</div>
+              <div className={style.errorContent}>⚠ {error.message}</div>
             </div>
-          </div>
-        )}
+          )}
 
-        {error && (
-          <div className={style.errorRow}>
-            <div className={style.aiAvatar}>🤖</div>
-            <div className={style.errorContent}>⚠ {error.message}</div>
-          </div>
-        )}
+          <div ref={bottomRef} />
+        </div>
 
-        <div ref={bottomRef} />
+        <aside className={style.traceAside}>
+          <div className={style.traceAsideTitle}>
+            <span>运行详情</span>
+            <FlowChartModal trace={trace} steps={liveSteps} loading={isLoading} size="small" />
+          </div>
+          <RunTracePanel
+            trace={trace}
+            liveSteps={liveSteps}
+            liveUsage={liveUsage}
+            sessionUsage={sessionUsage}
+            loading={isLoading}
+          />
+        </aside>
       </div>
 
-      {/* 底部输入 */}
       <div className={style.inputWrap}>
         <form
           className={style.inputBar}
@@ -187,7 +231,7 @@ const Agent = () => {
             {isLoading ? '' : '↑'}
           </Button>
         </form>
-        <p className={style.disclaimer}>Agent 最多自动执行 5 步工具调用后给出答案。</p>
+        <p className={style.disclaimer}>右侧展示输入、输出、Token 用量与 OpenAI 原始 payload。</p>
       </div>
     </div>
   )

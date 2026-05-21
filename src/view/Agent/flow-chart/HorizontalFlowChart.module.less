@@ -1,0 +1,155 @@
+.wrap {
+  width: 100%;
+}
+
+.compact .track {
+  padding: 8px 4px;
+}
+
+.legend {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 12px;
+}
+
+.track {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0;
+  padding: 12px 8px 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.segment {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.node {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 120px;
+  max-width: 160px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 2px solid #d9d9d9;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.node:hover {
+  box-shadow: 0 4px 12px rgba(22, 119, 255, 0.12);
+  transform: translateY(-1px);
+}
+
+.nodeActive {
+  border-color: #faad14 !important;
+  box-shadow: 0 0 0 2px rgba(250, 173, 20, 0.2);
+}
+
+.node_user {
+  background: linear-gradient(135deg, #e6f4ff 0%, #fff 100%);
+}
+
+.node_api {
+  background: linear-gradient(135deg, #f9f0ff 0%, #fff 100%);
+}
+
+.node_tool,
+.node_tool_result {
+  background: linear-gradient(135deg, #f6ffed 0%, #fff 100%);
+}
+
+.node_message {
+  background: linear-gradient(135deg, #e6fffb 0%, #fff 100%);
+}
+
+.node_done {
+  background: linear-gradient(135deg, #f6ffed 0%, #fff 100%);
+}
+
+.nodeIcon {
+  font-size: 22px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.nodeBody {
+  min-width: 0;
+  flex: 1;
+}
+
+.nodeTitle {
+  display: block;
+  font-size: 12px !important;
+  line-height: 1.3 !important;
+}
+
+.nodeDesc {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px !important;
+  line-height: 1.35 !important;
+  word-break: break-all;
+}
+
+.nodeTag {
+  margin-top: 4px !important;
+  font-size: 10px !important;
+  padding: 0 4px !important;
+  line-height: 16px !important;
+}
+
+.pulse {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #faad14;
+  animation: flowPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes flowPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.3);
+  }
+}
+
+.arrow {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  padding: 0 2px;
+  color: #bfbfbf;
+}
+
+.arrowLine {
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(90deg, #d9d9d9, #1677ff);
+  border-radius: 1px;
+}
+
+.arrowHead {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1677ff;
+  line-height: 1;
+  margin-left: -4px;
+}

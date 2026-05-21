@@ -1,0 +1,59 @@
+.card {
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid #f0f0f0;
+  border-radius: 8px;
+}
+
+.title {
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #434343;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.statLabel {
+  font-size: 11px;
+  color: #8c8c8c;
+}
+
+.statValue {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1677ff;
+  font-variant-numeric: tabular-nums;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.barLabel {
+  margin: 8px 0 4px;
+  font-size: 11px;
+  color: #8c8c8c;
+}
+
+.table {
+  margin-top: 8px;
+
+  :global(.ant-table) {
+    font-size: 11px;
+  }
+}
