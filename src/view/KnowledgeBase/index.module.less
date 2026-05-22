@@ -1,0 +1,499 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #fafafa;
+  font-family: 'Söhne', ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+/* ─── 顶部标题 + 集合选择 ─── */
+.header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  height: 56px;
+  background: #fff;
+  border-bottom: 1px solid #e5e5e5;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.headerTitle {
+  font-size: 15px;
+  font-weight: 600;
+  color: #0d0d0d;
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.colLabel {
+  font-size: 13px;
+  color: #666;
+  white-space: nowrap;
+}
+
+.colSelect {
+  width: 180px;
+}
+
+.newColInput {
+  width: 140px;
+}
+
+/* ─── 主体双列 ─── */
+.body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* ─── 左栏（写入） ─── */
+.leftPanel {
+  flex: 0 0 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 16px;
+  border-right: 1px solid #e5e5e5;
+  overflow-y: auto;
+  background: #fff;
+}
+
+.panelTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0d0d0d;
+}
+
+.textInputList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.textInputRow {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+.removeBtn {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border: none;
+  background: none;
+  color: #ccc;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 6px;
+  transition: color 0.15s, background 0.15s;
+
+  &:hover {
+    color: #ff4d4f;
+    background: #fff1f0;
+  }
+}
+
+.addActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.addBtn {
+  background: #10a37f !important;
+  border-color: #10a37f !important;
+}
+
+/* ─── 右栏 ─── */
+.rightPanel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tabs {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0 20px;
+
+  :global(.ant-tabs-content-holder) {
+    flex: 1;
+    overflow: hidden;
+  }
+
+  :global(.ant-tabs-content) {
+    height: 100%;
+  }
+
+  :global(.ant-tabs-tabpane) {
+    height: 100%;
+    overflow-y: auto;
+  }
+}
+
+/* ─── 搜索 Tab ─── */
+.searchTab {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 20px;
+}
+
+.searchBox {
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+  transition: box-shadow 0.2s, border-color 0.2s;
+
+  &:focus-within {
+    border-color: #10a37f;
+    box-shadow: 0 4px 20px rgba(16, 163, 127, 0.12);
+  }
+}
+
+.searchInput {
+  border: none !important;
+  box-shadow: none !important;
+  font-size: 15px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  resize: none;
+  line-height: 1.7 !important;
+
+  :global(textarea.ant-input) {
+    border: none !important;
+    box-shadow: none !important;
+    font-size: 15px !important;
+    padding: 0 !important;
+    background: transparent !important;
+    line-height: 1.7 !important;
+  }
+}
+
+.searchParams {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.paramItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.paramLabel {
+  font-size: 12px;
+  color: #888;
+  white-space: nowrap;
+}
+
+.searchBtn {
+  margin-left: auto;
+  padding: 0 24px !important;
+  height: 36px !important;
+  border-radius: 8px !important;
+  background: linear-gradient(90deg, #10a37f, #1677ff) !important;
+  border: none !important;
+  font-size: 14px !important;
+}
+
+/* ─── 搜索状态提示 ─── */
+.searchingTip {
+  text-align: center;
+  color: #10a37f;
+  font-size: 13px;
+  padding: 20px 0;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.noResult {
+  text-align: center;
+  color: #faad14;
+  font-size: 13px;
+  padding: 20px;
+  background: #fffbe6;
+  border-radius: 8px;
+  border: 1px solid #ffe58f;
+}
+
+/* ─── 搜索结果 ─── */
+.resultHeader {
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 4px;
+}
+
+.resultList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.resultItem {
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: box-shadow 0.15s;
+
+  &:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  }
+}
+
+.resultTop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.resultRank {
+  font-size: 12px;
+  color: #bbb;
+  font-weight: 600;
+}
+
+.resultScore {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 1px 8px;
+  border: 1.5px solid;
+  border-radius: 999px;
+}
+
+.resultText {
+  margin: 0;
+  font-size: 14px;
+  color: #0d0d0d;
+  line-height: 1.7;
+}
+
+/* ─── 搜索占位 ─── */
+.searchPlaceholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 0;
+  gap: 10px;
+  color: #bbb;
+  text-align: center;
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    color: #999;
+  }
+
+  kbd {
+    display: inline-block;
+    padding: 1px 6px;
+    border: 1px solid #d9d9d9;
+    border-radius: 4px;
+    background: #f5f5f5;
+    font-size: 12px;
+    color: #555;
+    font-family: monospace;
+  }
+}
+
+.searchPlaceholderIcon {
+  font-size: 36px;
+}
+
+.searchPlaceholderHint {
+  font-size: 12px !important;
+  color: #bbb !important;
+}
+
+/* ─── 数据 Tab ─── */
+.dataTab {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 20px;
+}
+
+.batchBar {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  background: #e6f7ff;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #1677ff;
+  border: 1px solid #91caff;
+}
+
+.pointId {
+  font-size: 11px;
+  font-family: 'SFMono-Regular', Consolas, monospace;
+  color: #aaa;
+}
+
+.pointText {
+  font-size: 13px;
+  color: #333;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.loadMore {
+  display: flex;
+  justify-content: center;
+  padding: 12px 0 0;
+}
+
+/* ─── 空状态 ─── */
+.empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  padding-bottom: 60px;
+}
+
+.emptyIcon {
+  font-size: 48px;
+}
+
+.emptyText {
+  margin: 0;
+  font-size: 15px;
+  color: #999;
+}
+
+.emptyHint {
+  margin: 0;
+  font-size: 13px;
+  color: #bbb;
+  max-width: 360px;
+  line-height: 1.7;
+}
+
+/* ─── 上次搜索提示条 ─── */
+.lastResultBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: #f6ffed;
+  border: 1px solid #b7eb8f;
+  border-radius: 8px;
+}
+
+.lastResultText {
+  font-size: 13px;
+  color: #52c41a;
+}
+
+.viewResultBtn {
+  background: #52c41a !important;
+  border-color: #52c41a !important;
+}
+
+/* ─── 结果弹窗 ─── */
+.modalTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.modalQuery {
+  font-size: 13px;
+  color: #666;
+  font-weight: 400;
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.modalResultList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modalResultItem {
+  padding: 14px 16px;
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: box-shadow 0.15s;
+
+  &:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  }
+}
+
+.modalResultTop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.modalResultText {
+  margin: 0;
+  font-size: 14px;
+  color: #0d0d0d;
+  line-height: 1.75;
+}
+
+.modalResultTime {
+  font-size: 11px;
+  color: #bbb;
+}
+
+/* ─── 动画 ─── */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}

@@ -8,6 +8,10 @@ const NodeOperate = lazy(() => import('@/view/NodeOperate'))
 const OpenAi = lazy(() => import('@/view/OpenAi'))
 const Agent = lazy(() => import('@/view/Agent'))
 const MultiAgent = lazy(() => import('@/view/MultiAgent'))
+const LangGraph = lazy(() => import('@/view/LangGraph'))
+const Embedding = lazy(() => import('@/view/Embedding'))
+const Qdrant = lazy(() => import('@/view/Qdrant'))
+const KnowledgeBase = lazy(() => import('@/view/KnowledgeBase'))
 export default {
   children: [
     { path: '/', element: <Index />, name: 'Index', title: '首页' },
@@ -70,6 +74,46 @@ export default {
       ),
       name: 'MultiAgent',
       title: 'Multi-Agent',
+    },
+    {
+      path: '/lang-graph',
+      element: (
+        <Suspense fallback={<div>Loading...</div>}>
+          <LangGraph />
+        </Suspense>
+      ),
+      name: 'LangGraph',
+      title: 'LangGraph',
+    },
+    {
+      path: '/embedding',
+      element: (
+        <Suspense fallback={<div>Loading...</div>}>
+          <Embedding />
+        </Suspense>
+      ),
+      name: 'Embedding',
+      title: '文本向量化',
+    },
+    {
+      path: '/qdrant',
+      element: (
+        <Suspense fallback={<div>Loading...</div>}>
+          <Qdrant />
+        </Suspense>
+      ),
+      name: 'Qdrant',
+      title: 'Qdrant 向量库',
+    },
+    {
+      path: '/knowledge-base',
+      element: (
+        <Suspense fallback={<div>Loading...</div>}>
+          <KnowledgeBase />
+        </Suspense>
+      ),
+      name: 'KnowledgeBase',
+      title: '智能知识库',
     },
   ],
 }

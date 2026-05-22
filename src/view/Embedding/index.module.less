@@ -1,0 +1,464 @@
+/* ─── 整体布局 ─── */
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #fafafa;
+  font-family: 'Söhne', ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+/* ─── 顶部标题栏 ─── */
+.header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  height: 56px;
+  background: #fff;
+  border-bottom: 1px solid #e5e5e5;
+  gap: 12px;
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.headerTitle {
+  color: #0d0d0d;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.modelTag {
+  font-size: 11px;
+}
+
+.headerDesc {
+  color: #888;
+  font-size: 13px;
+}
+
+/* ─── 主体双列 ─── */
+.body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  gap: 0;
+}
+
+/* ─── 左侧输入 ─── */
+.inputSection {
+  flex: 0 0 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px 20px;
+  border-right: 1px solid #e5e5e5;
+  overflow-y: auto;
+  background: #fff;
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0d0d0d;
+}
+
+.sectionHint {
+  font-size: 11px;
+  color: #aaa;
+  font-weight: 400;
+}
+
+/* ─── 文本条目 ─── */
+.textList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.textItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.textItemLabel {
+  flex: 0 0 auto;
+  padding-top: 7px;
+}
+
+.textBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #f0f0f0;
+  color: #666;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.textarea {
+  flex: 1;
+  border-radius: 8px !important;
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+  resize: none;
+}
+
+.removeBtn {
+  flex: 0 0 auto;
+  margin-top: 6px;
+  width: 22px;
+  height: 22px;
+  border: none;
+  background: none;
+  color: #ccc;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s, background 0.15s;
+
+  &:hover {
+    color: #ff4d4f;
+    background: #fff1f0;
+  }
+}
+
+/* ─── 控制行 ─── */
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.addBtn {
+  font-size: 13px;
+}
+
+.dimControl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dimLabel {
+  font-size: 12px;
+  color: #666;
+  white-space: nowrap;
+}
+
+.dimInput {
+  width: 110px;
+}
+
+/* ─── 提交按钮 ─── */
+.submitBtn {
+  width: 100%;
+  height: 44px !important;
+  border-radius: 10px !important;
+  font-size: 15px !important;
+  font-weight: 500;
+  background: linear-gradient(90deg, #10a37f, #1677ff) !important;
+  border: none !important;
+  box-shadow: 0 4px 16px rgba(16, 163, 127, 0.25) !important;
+  transition: opacity 0.2s !important;
+
+  &:disabled {
+    opacity: 0.5;
+    box-shadow: none !important;
+  }
+}
+
+/* ─── 右侧结果 ─── */
+.resultSection {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ─── 空状态 ─── */
+.emptyResult {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #bbb;
+  text-align: center;
+  padding-bottom: 60px;
+}
+
+.emptyIcon {
+  font-size: 40px;
+  font-family: monospace;
+  color: #d9d9d9;
+  letter-spacing: -4px;
+}
+
+.emptyText {
+  margin: 0;
+  font-size: 15px;
+  color: #999;
+}
+
+.emptyHint {
+  margin: 0;
+  font-size: 13px;
+  color: #bbb;
+}
+
+/* ─── 统计卡片 ─── */
+.stats {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.statCard {
+  flex: 1;
+  min-width: 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 10px;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.statValue {
+  font-size: 18px;
+  font-weight: 700;
+  color: #0d0d0d;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.statLabel {
+  font-size: 11px;
+  color: #aaa;
+}
+
+/* ─── 相似度矩阵 ─── */
+.matrixSection {
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.matrixWrap {
+  overflow-x: auto;
+}
+
+.matrix {
+  border-collapse: collapse;
+  min-width: 100%;
+}
+
+.matrixCorner {
+  width: 40px;
+  padding: 6px 8px;
+}
+
+.matrixHead {
+  padding: 6px 12px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #666;
+  background: #fafafa;
+  border: 1px solid #f0f0f0;
+  white-space: nowrap;
+}
+
+.matrixRowLabel {
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #666;
+  background: #fafafa;
+  border: 1px solid #f0f0f0;
+  text-align: center;
+}
+
+.matrixCell {
+  padding: 8px 14px;
+  text-align: center;
+  font-size: 13px;
+  border: 1px solid #f0f0f0;
+  cursor: pointer;
+  transition: filter 0.15s;
+  white-space: nowrap;
+
+  &:hover {
+    filter: brightness(0.92);
+  }
+}
+
+.maxSimilarity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #555;
+}
+
+.simLabel {
+  color: #999;
+}
+
+/* ─── 向量列表 ─── */
+.vectorList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vectorCard {
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vectorHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.vectorMeta {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.vectorBadge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #10a37f, #1677ff);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  margin-top: 1px;
+}
+
+.vectorText {
+  font-size: 13px;
+  color: #555;
+  line-height: 1.5;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.vectorActions {
+  display: flex;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+/* ─── 向量预览条形图 ─── */
+.vectorPreview {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 50px;
+  padding: 4px 0 0;
+  position: relative;
+}
+
+.vectorBar {
+  flex: 1;
+  border-radius: 2px 2px 0 0;
+  min-height: 2px;
+  transition: opacity 0.15s;
+
+  &:hover {
+    opacity: 1 !important;
+  }
+}
+
+.vectorPreviewHint {
+  position: absolute;
+  right: 0;
+  bottom: -18px;
+  font-size: 10px;
+  color: #bbb;
+  white-space: nowrap;
+}
+
+/* ─── 展开的完整向量 ─── */
+.vectorFull {
+  margin-top: 8px;
+  padding: 12px;
+  background: #f9f9f9;
+  border-radius: 8px;
+  border: 1px solid #f0f0f0;
+}
+
+.vectorGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 4px 8px;
+}
+
+.vectorVal {
+  font-size: 11px;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  line-height: 1.8;
+  white-space: nowrap;
+}
+
+.vectorIdx {
+  color: #bbb;
+  margin-right: 3px;
+  font-size: 10px;
+}
+
+.vectorMore {
+  margin: 8px 0 0;
+  font-size: 11px;
+  color: #aaa;
+  text-align: center;
+}
