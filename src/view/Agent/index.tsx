@@ -6,6 +6,7 @@ import ReactMarkdown from 'react-markdown'
 import { FlowChartModal } from './flow-chart'
 import {
   AGENT_API_URL,
+  AGENT_META_URL,
   AGENT_TOOLS,
   emptyTokenUsage,
   getMessageText,
@@ -13,9 +14,11 @@ import {
   type AgentRunTrace,
   type TokenUsageStats,
   type TraceStep,
+  type WeatherCardPayload,
 } from './shared'
 import { AgentDebugChatTransport } from './transport'
 import { RunTracePanel } from './trace-panel'
+import { WeatherCard } from './weather-card'
 import style from './index.module.less'
 
 const { TextArea } = Input
@@ -25,6 +28,21 @@ const Agent = () => {
   const [liveSteps, setLiveSteps] = useState<TraceStep[]>([])
   const [liveUsage, setLiveUsage] = useState<TokenUsageStats | null>(null)
   const [sessionUsage, setSessionUsage] = useState<TokenUsageStats>(emptyTokenUsage())
+  const [weatherByMessageId, setWeatherByMessageId] = useState<
+    Record<string, WeatherCardPayload>
+  >({})
+  const [turnWeather, setTurnWeather] = useState<WeatherCardPayload | null>(null)
+  const [modelLabel, setModelLabel] = useState<string>('…')
+
+  useEffect(() => {
+    fetch(AGENT_META_URL)
+      .then((r) => r.json())
+      .then((meta: { displayName?: string; chatModelId?: string }) => {
+        const name = meta.displayName ?? meta.chatModelId
+        if (name) setModelLabel(name)
+      })
+      .catch(() => setModelLabel('未知模型'))
+  }, [])
 
   const transport = useMemo(
     () =>
@@ -42,6 +60,9 @@ const Agent = () => {
         onTraceUsage: (usage) => {
           setLiveUsage(usage)
         },
+        onWeatherCard: (data) => {
+          setTurnWeather(data)
+        },
       }),
     []
   )
@@ -54,7 +75,15 @@ const Agent = () => {
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages])
+  }, [messages, turnWeather])
+
+  useEffect(() => {
+    if (!turnWeather) return
+    const last = messages.at(-1)
+    if (last?.role === 'assistant') {
+      setWeatherByMessageId((prev) => ({ ...prev, [last.id]: turnWeather }))
+    }
+  }, [messages, turnWeather])
 
   const submit = (text?: string) => {
     const msg = (text ?? input).trim()
@@ -62,6 +91,7 @@ const Agent = () => {
     setLiveSteps([])
     setLiveUsage(null)
     setTrace(null)
+    setTurnWeather(null)
     sendMessage({ text: msg })
     setInput('')
   }
@@ -75,6 +105,12 @@ const Agent = () => {
 
   const lastIsUser = messages.at(-1)?.role === 'user'
   const hasMessages = messages.length > 0
+  const lastAssistantId = useMemo(() => {
+    for (let i = messages.length - 1; i >= 0; i--) {
+      if (messages[i].role === 'assistant') return messages[i].id
+    }
+    return null
+  }, [messages])
 
   return (
     <div className={style.page}>
@@ -101,7 +137,9 @@ const Agent = () => {
         </div>
         <div className={style.headerRight}>
           <FlowChartModal trace={trace} steps={liveSteps} loading={isLoading} size="small" />
-          <span className={style.headerSub}>GPT-5.5 · Token 统计 · 运行观测</span>
+          <span className={style.headerSub}>
+            {modelLabel} · Token 统计 · 运行观测
+          </span>
         </div>
       </div>
 
@@ -148,6 +186,9 @@ const Agent = () => {
 
           {messages.map((msg) => {
             const text = getMessageText(msg.parts as { type: string; text?: string }[])
+            const weather =
+              weatherByMessageId[msg.id] ??
+              (msg.id === lastAssistantId ? turnWeather : null)
             return msg.role === 'user' ? (
               <div key={msg.id} className={style.userRow}>
                 <div className={style.userBubble}>{text}</div>
@@ -156,6 +197,7 @@ const Agent = () => {
               <div key={msg.id} className={style.aiRow}>
                 <div className={style.aiAvatar}>🤖</div>
                 <div className={style.aiContent}>
+                  {weather && <WeatherCard data={weather} />}
                   <ReactMarkdown>{text}</ReactMarkdown>
                   {isLoading && msg.id === messages.at(-1)?.id && (
                     <span className={style.cursor} />
@@ -168,13 +210,16 @@ const Agent = () => {
           {isLoading && lastIsUser && (
             <div className={style.aiRow}>
               <div className={style.aiAvatar}>🤖</div>
-              <div className={style.thinkingBubble}>
-                <span className={style.thinkingDots}>
-                  <span />
-                  <span />
-                  <span />
-                </span>
-                <span className={style.thinkingText}>正在调用工具思考中...</span>
+              <div className={style.aiContent}>
+                {turnWeather && <WeatherCard data={turnWeather} />}
+                <div className={style.thinkingBubble}>
+                  <span className={style.thinkingDots}>
+                    <span />
+                    <span />
+                    <span />
+                  </span>
+                  <span className={style.thinkingText}>正在调用工具思考中...</span>
+                </div>
               </div>
             </div>
           )}

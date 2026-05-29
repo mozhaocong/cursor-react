@@ -5,13 +5,19 @@ import {
   type UIMessageChunk,
 } from 'ai'
 
-import type { AgentRunTrace, AgentStreamLine, TokenUsageStats } from '../shared'
+import type {
+  AgentRunTrace,
+  AgentStreamLine,
+  TokenUsageStats,
+  WeatherCardPayload,
+} from '../shared'
 
 export type AgentDebugTransportOptions<UI_MESSAGE extends UIMessage> =
   HttpChatTransportInitOptions<UI_MESSAGE> & {
     onTrace?: (trace: AgentRunTrace) => void
     onTraceStep?: (step: AgentRunTrace['steps'][number]) => void
     onTraceUsage?: (usage: TokenUsageStats) => void
+    onWeatherCard?: (data: WeatherCardPayload) => void
   }
 
 export class AgentDebugChatTransport<
@@ -20,13 +26,15 @@ export class AgentDebugChatTransport<
   private readonly onTrace?: (trace: AgentRunTrace) => void
   private readonly onTraceStep?: (step: AgentRunTrace['steps'][number]) => void
   private readonly onTraceUsage?: (usage: TokenUsageStats) => void
+  private readonly onWeatherCard?: (data: WeatherCardPayload) => void
 
   constructor(options: AgentDebugTransportOptions<UI_MESSAGE> = {}) {
-    const { onTrace, onTraceStep, onTraceUsage, ...rest } = options
+    const { onTrace, onTraceStep, onTraceUsage, onWeatherCard, ...rest } = options
     super(rest)
     this.onTrace = onTrace
     this.onTraceStep = onTraceStep
     this.onTraceUsage = onTraceUsage
+    this.onWeatherCard = onWeatherCard
   }
 
   protected processResponseStream(
@@ -55,6 +63,7 @@ export class AgentDebugChatTransport<
     const onTrace = this.onTrace
     const onTraceStep = this.onTraceStep
     const onTraceUsage = this.onTraceUsage
+    const onWeatherCard = this.onWeatherCard
 
     return lineStream.pipeThrough(
       new TransformStream<string, UIMessageChunk>({
@@ -74,6 +83,10 @@ export class AgentDebugChatTransport<
 
           if (parsed.type === 'text') {
             controller.enqueue({ type: 'text-delta', id: 'text-1', delta: parsed.delta })
+            return
+          }
+          if (parsed.type === 'weather_card') {
+            onWeatherCard?.(parsed.data)
             return
           }
           if (parsed.type === 'trace_step') {

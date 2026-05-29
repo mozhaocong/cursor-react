@@ -1,0 +1,163 @@
+.card {
+  margin-bottom: 12px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: linear-gradient(165deg, #e8f4fc 0%, #f5f9fc 45%, #fff 100%);
+  border: 1px solid #d6e8f5;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.location {
+  font-size: 13px;
+  color: #595959;
+  font-weight: 500;
+}
+
+.unitToggle {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  font-size: 11px;
+  color: #1677ff;
+  background: rgba(22, 119, 255, 0.08);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(22, 119, 255, 0.15);
+  }
+}
+
+.current {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.currentIcon {
+  font-size: 48px;
+  line-height: 1;
+}
+
+.currentMain {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.currentTemp {
+  font-size: 42px;
+  font-weight: 300;
+  line-height: 1;
+  color: #141414;
+  letter-spacing: -1px;
+}
+
+.currentCond {
+  font-size: 15px;
+  color: #434343;
+}
+
+.dailyScroll {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin: 0 -4px 12px;
+  scrollbar-width: thin;
+
+  &::-webkit-scrollbar {
+    height: 4px;
+  }
+}
+
+.dayCell {
+  flex: 0 0 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 6px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.dayToday {
+  background: rgba(22, 119, 255, 0.12);
+}
+
+.dayName {
+  color: #8c8c8c;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.dayIcon {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.dayHigh {
+  font-weight: 600;
+  color: #141414;
+}
+
+.dayLow {
+  color: #8c8c8c;
+  font-size: 11px;
+}
+
+.chartWrap {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.chart {
+  width: 100%;
+  height: 72px;
+  display: block;
+}
+
+.chartLine {
+  stroke: #1677ff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chartDot {
+  fill: #1677ff;
+}
+
+.chartTemp {
+  font-size: 10px;
+  fill: #595959;
+}
+
+.chartLabels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  padding: 0 4px;
+}
+
+.chartLabel {
+  font-size: 10px;
+  color: #bfbfbf;
+}
+
+.source {
+  margin: 10px 0 0;
+  font-size: 11px;
+  color: #bfbfbf;
+}

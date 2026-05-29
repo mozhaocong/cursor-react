@@ -1,4 +1,16 @@
 import type { TraceStep } from '../shared'
+import { buildToolNameByStepIndex, formatToolFlowDescription } from '../shared/toolMeta'
+
+const TOOL_DISPLAY_NAME: Record<string, string> = {
+  get_weather: '天气查询',
+  web_search: '联网搜索',
+  get_current_time: '查询时间',
+  calculate: '数学计算',
+}
+
+function toolDisplayName(name: string) {
+  return TOOL_DISPLAY_NAME[name] ?? name
+}
 
 export type FlowNodeType = 'user' | 'api' | 'tool' | 'tool_result' | 'message' | 'done' | 'pending'
 
@@ -32,6 +44,7 @@ export function buildFlowNodes(
   ]
 
   let apiIndex = 0
+  const toolNames = buildToolNameByStepIndex(steps)
   for (const step of steps) {
     if (step.kind === 'model_response' && step.name === 'response.completed') {
       apiIndex += 1
@@ -49,29 +62,27 @@ export function buildFlowNodes(
       })
     }
     if (step.kind === 'tool_call') {
-      const name =
-        (step.detail as { rawItem?: { name?: string } })?.rawItem?.name ?? 'tool'
+      const name = toolNames.get(step.index) ?? 'tool'
       nodes.push({
         id: `tool-call-${step.index}`,
         type: 'tool',
-        title: name,
-        description: '调用工具',
-        icon: '⚡',
+        title: toolDisplayName(name),
+        description: formatToolFlowDescription(name, 'tool_call'),
+        icon: name === 'get_weather' ? '🌤️' : name === 'web_search' ? '🔍' : '⚡',
         color: '#1677ff',
         status: 'finish',
         atMs: step.atMs,
       })
     }
     if (step.kind === 'tool_output') {
-      const name =
-        (step.detail as { rawItem?: { name?: string } })?.rawItem?.name ?? 'tool'
+      const name = toolNames.get(step.index) ?? 'tool'
       const out = (step.detail as { output?: string })?.output
+      const meta = formatToolFlowDescription(name, 'tool_output', out)
       nodes.push({
         id: `tool-out-${step.index}`,
         type: 'tool_result',
-        title: `${name} 返回`,
-        description:
-          typeof out === 'string' ? out.slice(0, 40) + (out.length > 40 ? '…' : '') : '执行完成',
+        title: `${toolDisplayName(name)} 返回`,
+        description: meta,
         icon: '✅',
         color: '#52c41a',
         status: 'finish',

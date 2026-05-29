@@ -53,11 +53,16 @@ export interface AgentRunTrace {
   }
 }
 
+import type { WeatherCardPayload } from './weather'
+
 export type AgentStreamLine =
   | { type: 'text'; delta: string }
+  | { type: 'weather_card'; data: WeatherCardPayload }
   | { type: 'trace_step'; step: TraceStep }
   | { type: 'trace_usage'; usage: TokenUsageStats }
   | { type: 'trace_final'; trace: AgentRunTrace }
+
+export type { WeatherCardPayload } from './weather'
 
 export function emptyTokenUsage(): TokenUsageStats {
   return {

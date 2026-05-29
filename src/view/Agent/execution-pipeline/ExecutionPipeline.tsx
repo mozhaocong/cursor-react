@@ -10,6 +10,7 @@ import { memo, type ReactNode } from 'react'
 
 import { JsonViewer } from '../json-viewer'
 import type { TraceStep } from '../shared'
+import { buildToolNameByStepIndex } from '../shared/toolMeta'
 import { getStepMeta } from './stepMeta'
 import style from './ExecutionPipeline.module.less'
 
@@ -39,6 +40,7 @@ const ExecutionPipeline = ({
   loading?: boolean
 }) => {
   const displaySteps = filterDisplaySteps(steps)
+  const toolNames = buildToolNameByStepIndex(steps)
 
   if (displaySteps.length === 0 && !loading) {
     return <Text type="secondary">暂无执行步骤</Text>
@@ -50,7 +52,7 @@ const ExecutionPipeline = ({
       mode="left"
       pending={loading ? '执行中…' : false}
       items={displaySteps.map((step) => {
-        const meta = getStepMeta(step)
+        const meta = getStepMeta(step, toolNames.get(step.index))
         return {
           color: meta.color,
           dot: TIMELINE_ICONS[step.kind] ?? undefined,
