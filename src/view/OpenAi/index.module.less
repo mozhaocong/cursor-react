@@ -270,6 +270,67 @@
   background: #fff;
 }
 
+/* ─── 待发附件预览条 ─── */
+.attachPreview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 720px;
+  margin: 0 auto 8px;
+  padding: 0 2px;
+}
+
+.attachItem {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.attachThumb {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #e5e5e5;
+  display: block;
+}
+
+.attachFileChip {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #e5e5e5;
+  background: #f9f9f9;
+  font-size: 13px;
+  color: #444;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attachRemove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.75);
+  }
+}
+
 .inputBar {
   display: flex;
   align-items: flex-end;
@@ -286,6 +347,28 @@
   &:focus-within {
     border-color: #10a37f;
     box-shadow: 0 4px 24px rgba(16, 163, 127, 0.12);
+  }
+}
+
+/* 回形针按钮 */
+.attachBtn {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #888;
+  transition: background 0.15s, color 0.15s;
+
+  &:hover {
+    background: #f0f0f0;
+    color: #333;
   }
 }
 
@@ -338,6 +421,54 @@
   text-align: center;
   color: #acacac;
   font-size: 12px;
+}
+
+/* ─── 用户气泡内的图片 / 文件 ─── */
+.msgImage {
+  display: block;
+  max-width: 320px;
+  max-height: 240px;
+  border-radius: 10px;
+  margin-bottom: 6px;
+  object-fit: contain;
+  border: 1px solid #e5e5e5;
+}
+
+.fileChip {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #f0f0f0;
+  border: 1px solid #e0e0e0;
+  font-size: 13px;
+  color: #555;
+  margin-bottom: 6px;
+}
+
+/* ─── AI 消息内的生成图片 ─── */
+.aiImageWrap {
+  margin-top: 12px;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.aiImage {
+  display: block;
+  max-width: min(480px, 100%);
+  border-radius: 12px;
+  border: 1px solid #e5e5e5;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  object-fit: contain;
+}
+
+.aiImageCaption {
+  font-size: 12px;
+  color: #888;
+  line-height: 1.5;
+  max-width: min(480px, 100%);
+  word-break: break-word;
 }
 
 /* ─── 动画 ─── */
