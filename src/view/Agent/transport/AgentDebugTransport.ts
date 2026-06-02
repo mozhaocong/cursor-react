@@ -8,6 +8,7 @@ import {
 import type {
   AgentRunTrace,
   AgentStreamLine,
+  ImageResultPayload,
   TokenUsageStats,
   WeatherCardPayload,
 } from '../shared'
@@ -18,6 +19,7 @@ export type AgentDebugTransportOptions<UI_MESSAGE extends UIMessage> =
     onTraceStep?: (step: AgentRunTrace['steps'][number]) => void
     onTraceUsage?: (usage: TokenUsageStats) => void
     onWeatherCard?: (data: WeatherCardPayload) => void
+    onImageResult?: (data: ImageResultPayload) => void
   }
 
 export class AgentDebugChatTransport<
@@ -27,14 +29,16 @@ export class AgentDebugChatTransport<
   private readonly onTraceStep?: (step: AgentRunTrace['steps'][number]) => void
   private readonly onTraceUsage?: (usage: TokenUsageStats) => void
   private readonly onWeatherCard?: (data: WeatherCardPayload) => void
+  private readonly onImageResult?: (data: ImageResultPayload) => void
 
   constructor(options: AgentDebugTransportOptions<UI_MESSAGE> = {}) {
-    const { onTrace, onTraceStep, onTraceUsage, onWeatherCard, ...rest } = options
+    const { onTrace, onTraceStep, onTraceUsage, onWeatherCard, onImageResult, ...rest } = options
     super(rest)
     this.onTrace = onTrace
     this.onTraceStep = onTraceStep
     this.onTraceUsage = onTraceUsage
     this.onWeatherCard = onWeatherCard
+    this.onImageResult = onImageResult
   }
 
   protected processResponseStream(
@@ -64,6 +68,7 @@ export class AgentDebugChatTransport<
     const onTraceStep = this.onTraceStep
     const onTraceUsage = this.onTraceUsage
     const onWeatherCard = this.onWeatherCard
+    const onImageResult = this.onImageResult
 
     return lineStream.pipeThrough(
       new TransformStream<string, UIMessageChunk>({
@@ -87,6 +92,10 @@ export class AgentDebugChatTransport<
           }
           if (parsed.type === 'weather_card') {
             onWeatherCard?.(parsed.data)
+            return
+          }
+          if (parsed.type === 'image_result') {
+            onImageResult?.(parsed.data)
             return
           }
           if (parsed.type === 'trace_step') {

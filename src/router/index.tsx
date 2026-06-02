@@ -13,6 +13,7 @@ const Embedding = lazy(() => import('@/view/Embedding'))
 const Qdrant = lazy(() => import('@/view/Qdrant'))
 const KnowledgeBase = lazy(() => import('@/view/KnowledgeBase'))
 const RagGraph = lazy(() => import('@/view/RagGraph'))
+const ImageGraph = lazy(() => import('@/view/ImageGraph'))
 export default {
   children: [
     { path: '/', element: <Index />, name: 'Index', title: '首页' },
@@ -125,6 +126,16 @@ export default {
       ),
       name: 'RagGraph',
       title: 'RAG Graph',
+    },
+    {
+      path: '/image-graph',
+      element: (
+        <Suspense fallback={<div>Loading...</div>}>
+          <ImageGraph />
+        </Suspense>
+      ),
+      name: 'ImageGraph',
+      title: '图片生成图',
     },
   ],
 }
