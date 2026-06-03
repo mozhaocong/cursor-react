@@ -3,11 +3,58 @@ import { Button, Input, message } from 'antd'
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 
-import type { ImageResultPayload } from '@/shared/agentStream'
+import type { FileResultPayload, ImageResultPayload } from '@/shared/agentStream'
 import { AgentDebugChatTransport } from '@/shared/transport'
 import { getMessageText } from '@/shared/utils'
 import { API } from '@/shared/api'
 import style from './index.module.less'
+
+// ── 文件下载 ──────────────────────────────────────────────────────────────────
+
+function base64ToBlob(base64: string, mimeType: string): Blob {
+  const binary = atob(base64)
+  const bytes = new Uint8Array(binary.length)
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
+  return new Blob([bytes], { type: mimeType })
+}
+
+function downloadFile(file: FileResultPayload) {
+  const blob =
+    file.encoding === 'base64'
+      ? base64ToBlob(file.content, file.mimeType)
+      : new Blob([file.content], { type: file.mimeType })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = file.filename
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
+function fileIcon(filename: string, isArchive?: boolean): string {
+  if (isArchive || filename.endsWith('.zip')) return '📦'
+  const ext = filename.split('.').pop()?.toLowerCase() ?? ''
+  const map: Record<string, string> = {
+    md: '📝', txt: '📄', csv: '📊', json: '🔧', html: '🌐',
+    ts: '🟦', tsx: '🟦', js: '🟨', jsx: '🟨', py: '🐍',
+    java: '☕', go: '🐹', rs: '🦀', sh: '🖥️', css: '🎨',
+    yaml: '⚙️', yml: '⚙️', sql: '🗄️',
+  }
+  return map[ext] ?? '📄'
+}
+
+function fileMetaText(file: FileResultPayload): string {
+  if (file.fileCount != null && file.fileCount > 0) {
+    return `包含 ${file.fileCount} 个文件 · ${formatBytes(file.size)}`
+  }
+  return formatBytes(file.size)
+}
 
 const { TextArea } = Input
 
@@ -48,7 +95,7 @@ function readFileAsAttachment(file: File): Promise<Attachment> {
 // ── 组件 ──────────────────────────────────────────────────────────────────────
 
 const OpenAi = () => {
-  // transport 用 useMemo 创建一次；onImageResult 通过 messagesRef 访问最新状态
+  // transport 用 useMemo 创建一次；回调通过 messagesRef 访问最新状态
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const transport = useMemo(
     () =>
@@ -63,8 +110,19 @@ const OpenAi = () => {
               return next
             })
           } else {
-            // AI 消息尚未出现（stream 刚起步），暂存等 useEffect 处理
             pendingAiImagesRef.current.push(data)
+          }
+        },
+        onFileResult: (data) => {
+          const lastAi = messagesRef.current.filter((m) => m.role === 'assistant').at(-1)
+          if (lastAi) {
+            setAiFileMap((prev) => {
+              const next = new Map(prev)
+              next.set(lastAi.id, [...(prev.get(lastAi.id) ?? []), data])
+              return next
+            })
+          } else {
+            pendingAiFilesRef.current.push(data)
           }
         },
       }),
@@ -81,6 +139,9 @@ const OpenAi = () => {
   // AI 消息 id → 该轮生成的图片列表
   const [aiImgMap, setAiImgMap] = useState<Map<string, ImageResultPayload[]>>(new Map())
   const pendingAiImagesRef = useRef<ImageResultPayload[]>([])
+  // AI 消息 id → 该轮导出的文件列表
+  const [aiFileMap, setAiFileMap] = useState<Map<string, FileResultPayload[]>>(new Map())
+  const pendingAiFilesRef = useRef<FileResultPayload[]>([])
   // 用于在 useMemo transport 的回调里访问最新 messages（避免闭包过期）
   const messagesRef = useRef(messages)
   messagesRef.current = messages
@@ -101,17 +162,27 @@ const OpenAi = () => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
 
-  // 当 AI 消息首次出现时，把 pendingAiImages 关联上去
+  // 当 AI 消息首次出现时，把 pendingAiImages / pendingAiFiles 关联上去
   useEffect(() => {
-    if (pendingAiImagesRef.current.length === 0) return
     const lastAi = messages.filter((m) => m.role === 'assistant').at(-1)
-    if (lastAi) {
+    if (!lastAi) return
+
+    if (pendingAiImagesRef.current.length > 0) {
       setAiImgMap((prev) => {
         const next = new Map(prev)
         next.set(lastAi.id, [...(prev.get(lastAi.id) ?? []), ...pendingAiImagesRef.current])
         return next
       })
       pendingAiImagesRef.current = []
+    }
+
+    if (pendingAiFilesRef.current.length > 0) {
+      setAiFileMap((prev) => {
+        const next = new Map(prev)
+        next.set(lastAi.id, [...(prev.get(lastAi.id) ?? []), ...pendingAiFilesRef.current])
+        return next
+      })
+      pendingAiFilesRef.current = []
     }
   }, [messages])
 
@@ -244,6 +315,33 @@ const OpenAi = () => {
                     {img.revisedPrompt && (
                       <div className={style.aiImageCaption}>{img.revisedPrompt}</div>
                     )}
+                  </div>
+                ))}
+                {/* 该轮 AI 回复中导出的文件 */}
+                {(aiFileMap.get(msg.id) ?? []).map((file, i) => (
+                  <div key={i} className={style.fileCard}>
+                    <div className={style.fileCardIcon}>{fileIcon(file.filename, file.encoding === 'base64')}</div>
+                    <div className={style.fileCardInfo}>
+                      <div className={style.fileCardName}>{file.filename}</div>
+                      <div className={style.fileCardMeta}>{fileMetaText(file)}</div>
+                      {file.entries && file.entries.length > 0 && (
+                        <div className={style.fileCardEntries}>
+                          {file.entries.slice(0, 6).map((entry) => (
+                            <span key={entry} className={style.fileCardEntry}>{entry}</span>
+                          ))}
+                          {file.entries.length > 6 && (
+                            <span className={style.fileCardEntryMore}>…还有 {file.entries.length - 6} 个</span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      className={style.fileCardBtn}
+                      onClick={() => downloadFile(file)}
+                    >
+                      ↓ 下载
+                    </button>
                   </div>
                 ))}
                 {isLoading && msg.id === messages.at(-1)?.id && (
