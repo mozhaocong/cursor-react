@@ -1,7 +1,7 @@
 import { Progress, Table, Tag } from 'antd'
 import { memo } from 'react'
 
-import type { TokenUsageStats } from '../shared'
+import type { TokenUsageStats } from '@/shared/agentStream'
 import style from './TokenUsageCard.module.less'
 
 const fmt = (n: number) => n.toLocaleString('zh-CN')

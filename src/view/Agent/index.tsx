@@ -3,22 +3,19 @@ import { Button, Input, Tag } from 'antd'
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 
-import { FlowChartModal } from './flow-chart'
+import { FlowChartModal } from '@/components/FlowChart'
+import { RunTracePanel } from '@/components/RunTracePanel'
+import { AgentDebugChatTransport } from '@/shared/transport'
+import { AGENT_API_URL, AGENT_META_URL, AGENT_TOOLS, getMessageText } from './shared/constants'
 import {
-  AGENT_API_URL,
-  AGENT_META_URL,
-  AGENT_TOOLS,
   emptyTokenUsage,
-  getMessageText,
   mergeTokenUsage,
   type AgentRunTrace,
   type TokenUsageStats,
   type TraceStep,
   type WeatherCardPayload,
-} from './shared'
-import { AgentDebugChatTransport } from './transport'
-import { RunTracePanel } from './trace-panel'
-import { WeatherCard } from './weather-card'
+} from '@/shared/agentStream'
+import { WeatherCard } from './weather-card/WeatherCard'
 import style from './index.module.less'
 
 const { TextArea } = Input
@@ -28,9 +25,9 @@ const Agent = () => {
   const [liveSteps, setLiveSteps] = useState<TraceStep[]>([])
   const [liveUsage, setLiveUsage] = useState<TokenUsageStats | null>(null)
   const [sessionUsage, setSessionUsage] = useState<TokenUsageStats>(emptyTokenUsage())
-  const [weatherByMessageId, setWeatherByMessageId] = useState<
-    Record<string, WeatherCardPayload>
-  >({})
+  const [weatherByMessageId, setWeatherByMessageId] = useState<Record<string, WeatherCardPayload>>(
+    {}
+  )
   const [turnWeather, setTurnWeather] = useState<WeatherCardPayload | null>(null)
   const [modelLabel, setModelLabel] = useState<string>('…')
 
@@ -121,25 +118,19 @@ const Agent = () => {
           <Tag color="green" className={style.headerTag}>
             在线
           </Tag>
-          {isLoading && liveSteps.length > 0 && (
-            <Tag color="processing">{liveSteps.length} 步</Tag>
-          )}
+          {isLoading && liveSteps.length > 0 && <Tag color="processing">{liveSteps.length} 步</Tag>}
           {(liveUsage?.totalTokens ?? trace?.usage.totalTokens ?? 0) > 0 && (
             <Tag color="geekblue">
               本轮 {(liveUsage ?? trace?.usage)?.totalTokens.toLocaleString('zh-CN')} tok
             </Tag>
           )}
           {sessionUsage.totalTokens > 0 && (
-            <Tag color="default">
-              累计 {sessionUsage.totalTokens.toLocaleString('zh-CN')} tok
-            </Tag>
+            <Tag color="default">累计 {sessionUsage.totalTokens.toLocaleString('zh-CN')} tok</Tag>
           )}
         </div>
         <div className={style.headerRight}>
           <FlowChartModal trace={trace} steps={liveSteps} loading={isLoading} size="small" />
-          <span className={style.headerSub}>
-            {modelLabel} · Token 统计 · 运行观测
-          </span>
+          <span className={style.headerSub}>{modelLabel} · Token 统计 · 运行观测</span>
         </div>
       </div>
 
@@ -154,11 +145,7 @@ const Agent = () => {
               </p>
               <div className={style.toolGrid}>
                 {AGENT_TOOLS.map((t) => (
-                  <button
-                    key={t.name}
-                    className={style.toolCard}
-                    onClick={() => submit(t.example)}
-                  >
+                  <button key={t.name} className={style.toolCard} onClick={() => submit(t.example)}>
                     <span className={style.toolIcon}>{t.icon}</span>
                     <div>
                       <div className={style.toolName}>{t.name}</div>
@@ -187,8 +174,7 @@ const Agent = () => {
           {messages.map((msg) => {
             const text = getMessageText(msg.parts as { type: string; text?: string }[])
             const weather =
-              weatherByMessageId[msg.id] ??
-              (msg.id === lastAssistantId ? turnWeather : null)
+              weatherByMessageId[msg.id] ?? (msg.id === lastAssistantId ? turnWeather : null)
             return msg.role === 'user' ? (
               <div key={msg.id} className={style.userRow}>
                 <div className={style.userBubble}>{text}</div>
@@ -199,9 +185,7 @@ const Agent = () => {
                 <div className={style.aiContent}>
                   {weather && <WeatherCard data={weather} />}
                   <ReactMarkdown>{text}</ReactMarkdown>
-                  {isLoading && msg.id === messages.at(-1)?.id && (
-                    <span className={style.cursor} />
-                  )}
+                  {isLoading && msg.id === messages.at(-1)?.id && <span className={style.cursor} />}
                 </div>
               </div>
             )

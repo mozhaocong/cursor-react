@@ -1,7 +1,7 @@
 import { Tag, Typography } from 'antd'
 import { memo, useMemo } from 'react'
 
-import type { AgentRunTrace, TraceStep } from '../shared'
+import type { AgentRunTrace, TraceStep } from '@/shared/agentStream'
 import { buildFlowNodes } from './flowNodes'
 import style from './HorizontalFlowChart.module.less'
 

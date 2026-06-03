@@ -1,5 +1,5 @@
-import type { TraceStep } from '../shared'
-import { buildToolNameByStepIndex, formatToolFlowDescription } from '../shared/toolMeta'
+import type { TraceStep } from '@/shared/agentStream'
+import { buildToolNameByStepIndex, formatToolFlowDescription } from '@/components/toolMeta'
 
 const TOOL_DISPLAY_NAME: Record<string, string> = {
   get_weather: '天气查询',

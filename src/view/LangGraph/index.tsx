@@ -5,14 +5,14 @@ import ReactMarkdown from 'react-markdown'
 
 import {
   emptyTokenUsage,
-  getMessageText,
   mergeTokenUsage,
   type AgentRunTrace,
   type TokenUsageStats,
   type TraceStep,
-} from '@/view/Agent/shared'
-import { AgentDebugChatTransport } from '@/view/Agent/transport'
-import { RunTracePanel } from '@/view/Agent/trace-panel'
+} from '@/shared/agentStream'
+import { AgentDebugChatTransport } from '@/shared/transport'
+import { RunTracePanel } from '@/components/RunTracePanel'
+import { getMessageText } from '@/shared/utils'
 import { API } from '@/shared/api'
 import style from './index.module.less'
 
@@ -46,14 +46,6 @@ const DEMO_CASES = [
     desc: 'agent → END（无工具调用）',
   },
 ] as const
-
-/** ReAct 图可视化节点列表 */
-const GRAPH_NODES = [
-  { id: 'START', label: 'START', color: '#13c2c2', emoji: '▶' },
-  { id: 'agent', label: 'agent\n(LLM + tools)', color: '#1677ff', emoji: '🤖' },
-  { id: 'tools', label: 'tools\n(execute)', color: '#52c41a', emoji: '🔧' },
-  { id: 'END', label: 'END', color: '#8c8c8c', emoji: '⏹' },
-]
 
 const LangGraph = () => {
   const [trace, setTrace] = useState<AgentRunTrace | null>(null)

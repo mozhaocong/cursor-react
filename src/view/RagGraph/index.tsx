@@ -2,14 +2,14 @@ import { Button, Input, InputNumber, Select, Slider, Tag, Tooltip } from 'antd'
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 
-import { RunTracePanel } from '@/view/Agent/trace-panel'
+import { RunTracePanel } from '@/components/RunTracePanel'
 import {
   emptyTokenUsage,
   mergeTokenUsage,
   type AgentRunTrace,
   type TokenUsageStats,
   type TraceStep,
-} from '@/view/Agent/shared'
+} from '@/shared/agentStream'
 import { type RetrievedDoc, type RagMessage, streamRagGraph } from './transport/RagTransport'
 import { API } from '@/shared/api'
 import { getScoreColor } from '@/shared/utils'

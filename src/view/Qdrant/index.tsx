@@ -11,7 +11,7 @@ import {
   Tooltip,
   message,
 } from 'antd'
-import JsonViewer from '@/view/Agent/json-viewer/JsonViewer'
+import JsonViewer from '@/components/JsonViewer'
 import { memo, useCallback, useEffect, useState } from 'react'
 
 import { API } from '@/shared/api'

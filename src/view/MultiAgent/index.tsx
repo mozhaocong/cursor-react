@@ -5,14 +5,14 @@ import ReactMarkdown from 'react-markdown'
 
 import {
   emptyTokenUsage,
-  getMessageText,
   mergeTokenUsage,
   type AgentRunTrace,
   type TokenUsageStats,
   type TraceStep,
-} from '@/view/Agent/shared'
-import { AgentDebugChatTransport } from '@/view/Agent/transport'
-import { RunTracePanel } from '@/view/Agent/trace-panel'
+} from '@/shared/agentStream'
+import { AgentDebugChatTransport } from '@/shared/transport'
+import { RunTracePanel } from '@/components/RunTracePanel'
+import { getMessageText } from '@/shared/utils'
 import { API } from '@/shared/api'
 import style from './index.module.less'
 

@@ -8,9 +8,9 @@ import {
 import { Collapse, Tag, Timeline, Typography } from 'antd'
 import { memo, type ReactNode } from 'react'
 
-import { JsonViewer } from '../json-viewer'
-import type { TraceStep } from '../shared'
-import { buildToolNameByStepIndex } from '../shared/toolMeta'
+import { JsonViewer } from '@/components/JsonViewer'
+import { buildToolNameByStepIndex } from '@/components/toolMeta'
+import type { TraceStep } from '@/shared/agentStream'
 import { getStepMeta } from './stepMeta'
 import style from './ExecutionPipeline.module.less'
 

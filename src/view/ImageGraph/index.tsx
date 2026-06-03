@@ -9,9 +9,9 @@ import {
   type ImageResultPayload,
   type TokenUsageStats,
   type TraceStep,
-} from '@/view/Agent/shared'
-import { AgentDebugChatTransport } from '@/view/Agent/transport'
-import { RunTracePanel } from '@/view/Agent/trace-panel'
+} from '@/shared/agentStream'
+import { AgentDebugChatTransport } from '@/shared/transport'
+import { RunTracePanel } from '@/components/RunTracePanel'
 import { API } from '@/shared/api'
 import style from './index.module.less'
 
@@ -94,27 +94,6 @@ const ImageGraph = () => {
       }),
     []
   )
-
-  // 每次生成前重置 transport 的 api 参数（带 size/quality query）
-  const transportWithParams = useMemo(() => {
-    return new AgentDebugChatTransport({
-      api: `${IMAGE_GRAPH_API_URL}`,
-      onTrace: (t) => {
-        setTrace(t)
-        setLiveSteps(t.steps)
-        setLiveUsage(t.usage)
-        setSessionUsage((prev) => mergeTokenUsage(prev, t.usage))
-        if (typeof t.output?.finalOutput === 'string') {
-          setEnhancedPrompt(t.output.finalOutput)
-        }
-      },
-      onTraceStep: (step) => setLiveSteps((prev) => [...prev, step]),
-      onTraceUsage: (usage) => setLiveUsage(usage),
-      onImageResult: (data) => setImageResult(data),
-      // 把 size/quality 通过 body 传递，需要在 sendMessage 时附带
-      // 由于 AgentDebugChatTransport 直接 POST messages，我们通过 prepareRequest 扩展
-    })
-  }, [size, quality])
 
   const { sendMessage, status } = useChat({ transport })
 

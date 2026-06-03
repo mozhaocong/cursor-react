@@ -2,8 +2,8 @@ import { ApartmentOutlined } from '@ant-design/icons'
 import { Button, Modal, Space, Tag } from 'antd'
 import { memo, useState } from 'react'
 
-import type { AgentRunTrace, TraceStep } from '../shared'
-import { countModelRequests } from '../execution-pipeline'
+import type { AgentRunTrace, TraceStep } from '@/shared/agentStream'
+import { countModelRequests } from '@/components/ExecutionPipeline'
 import HorizontalFlowChart from './HorizontalFlowChart'
 import style from './FlowChartModal.module.less'
 

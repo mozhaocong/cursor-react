@@ -1,6 +1,6 @@
 import { memo, useMemo, useState } from 'react'
 
-import type { WeatherCardPayload } from '../shared'
+import type { WeatherCardPayload } from '@/shared/agentStream'
 import style from './WeatherCard.module.less'
 
 function toF(c: number) {

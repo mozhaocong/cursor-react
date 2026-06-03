@@ -1,10 +1,17 @@
 /** 与后端 toolResultMeta 对齐，用于流程图 / Trace 展示数据来源 */
 
-import type { TraceStep } from './types'
+import type { TraceStep } from '@/shared/agentStream'
 
 export interface ToolResultMeta {
   provider: string
   label: string
+  searchFallback?: boolean
+  primarySearchProvider?: string
+  tavilyFilter?: {
+    enabled: boolean
+    truncatedFields: number
+    maskedOccurrences: number
+  }
 }
 
 const TOOL_CALL_SOURCE_HINT: Record<string, string> = {
@@ -24,7 +31,7 @@ export function parseToolMetaFromOutput(output: unknown): ToolResultMeta | null 
   const raw = typeof output === 'string' ? output : String(output)
   try {
     const parsed = JSON.parse(raw) as {
-      _toolMeta?: ToolResultMeta & { searchFallback?: boolean; primarySearchProvider?: string }
+      _toolMeta?: ToolResultMeta
       _weatherCard?: boolean
     }
     if (parsed._toolMeta?.label) return parsed._toolMeta

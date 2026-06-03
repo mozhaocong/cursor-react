@@ -1,10 +1,10 @@
-import type { TraceStep } from '../shared'
+import type { TraceStep } from '@/shared/agentStream'
 import {
   formatToolFlowDescription,
   getToolCallSourceHint,
   parseToolMetaFromOutput,
   toolResultPreview,
-} from '../shared/toolMeta'
+} from '@/components/toolMeta'
 
 const TOOL_ICONS: Record<string, string> = {
   get_current_time: '🕐',

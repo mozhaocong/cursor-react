@@ -8,12 +8,12 @@ import {
 import { Card, Space, Tabs, Tag, Typography } from 'antd'
 import { memo } from 'react'
 
-import { countModelRequests, ExecutionPipeline } from '../execution-pipeline'
-import { FlowChartModal, FlowOverview } from '../flow-chart'
-import { JsonViewer } from '../json-viewer'
-import type { AgentRunTrace, TokenUsageStats, TraceStep } from '../shared'
-import { emptyTokenUsage } from '../shared'
-import { TokenUsageCard } from '../token-usage'
+import { ExecutionPipeline, countModelRequests } from '@/components/ExecutionPipeline'
+import { FlowChartModal, FlowOverview } from '@/components/FlowChart'
+import { JsonViewer } from '@/components/JsonViewer'
+import { TokenUsageCard } from '@/components/TokenUsageCard'
+import type { AgentRunTrace, TokenUsageStats, TraceStep } from '@/shared/agentStream'
+import { emptyTokenUsage } from '@/shared/agentStream'
 import style from './RunTracePanel.module.less'
 
 const { Text } = Typography
