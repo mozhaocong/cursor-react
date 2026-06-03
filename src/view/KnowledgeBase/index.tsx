@@ -15,9 +15,11 @@ import {
 } from 'antd'
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
 
+import { API } from '@/shared/api'
+import { getScoreColor } from '@/shared/utils'
 import style from './index.module.less'
 
-const BASE = 'http://localhost:3015'
+const BASE = API.qdrantBase
 const { TextArea } = Input
 
 interface SearchResult {
@@ -212,13 +214,6 @@ const KnowledgeBase = () => {
     } catch (e: unknown) {
       message.error(e instanceof Error ? e.message : '删除失败')
     }
-  }
-
-  const getScoreColor = (score: number) => {
-    if (score >= 0.85) return '#10a37f'
-    if (score >= 0.65) return '#52c41a'
-    if (score >= 0.45) return '#faad14'
-    return '#ff7a45'
   }
 
   const pointsColumns = [

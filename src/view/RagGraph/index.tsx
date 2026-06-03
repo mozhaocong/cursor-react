@@ -11,10 +11,12 @@ import {
   type TraceStep,
 } from '@/view/Agent/shared'
 import { type RetrievedDoc, type RagMessage, streamRagGraph } from './transport/RagTransport'
+import { API } from '@/shared/api'
+import { getScoreColor } from '@/shared/utils'
 import style from './index.module.less'
 
 const { TextArea } = Input
-const RAG_API = 'http://localhost:3015/openAi/rag-graph'
+const RAG_API = API.ragGraph
 
 const RagGraph = () => {
   /* ── 集合 & 参数 ── */
@@ -42,7 +44,7 @@ const RagGraph = () => {
   /* ── 获取集合列表 ── */
   const fetchCollections = useCallback(async () => {
     try {
-      const res = await fetch('http://localhost:3015/qdrant/collections')
+      const res = await fetch(API.qdrantCollections)
       if (!res.ok) return
       const data: Array<{ name: string }> = await res.json()
       setCollections(data.map((d) => d.name))
@@ -134,13 +136,6 @@ const RagGraph = () => {
       e.preventDefault()
       submit()
     }
-  }
-
-  const getScoreColor = (score: number) => {
-    if (score >= 0.85) return '#10a37f'
-    if (score >= 0.65) return '#52c41a'
-    if (score >= 0.45) return '#faad14'
-    return '#ff7a45'
   }
 
   const hasMessages = messages.length > 0

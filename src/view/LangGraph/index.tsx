@@ -13,11 +13,12 @@ import {
 } from '@/view/Agent/shared'
 import { AgentDebugChatTransport } from '@/view/Agent/transport'
 import { RunTracePanel } from '@/view/Agent/trace-panel'
+import { API } from '@/shared/api'
 import style from './index.module.less'
 
 const { TextArea } = Input
 
-const LANG_GRAPH_API_URL = 'http://localhost:3015/openAi/lang-graph'
+const LANG_GRAPH_API_URL = API.langGraph
 
 const DEMO_CASES = [
   {

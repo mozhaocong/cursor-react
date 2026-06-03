@@ -1,11 +1,12 @@
 import { Button, Input, InputNumber, Tag, Tooltip, message } from 'antd'
 import { memo, useRef, useState } from 'react'
 
+import { API } from '@/shared/api'
 import style from './index.module.less'
 
 const { TextArea } = Input
 
-const EMBEDDING_API_URL = 'http://localhost:3015/openAi/embedding'
+const EMBEDDING_API_URL = API.embedding
 
 interface EmbeddingItem {
   index: number

@@ -3,17 +3,13 @@ import { Button, Input, message } from 'antd'
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 
-import type { ImageResultPayload } from '@/view/Agent/shared'
-import { AgentDebugChatTransport } from '@/view/Agent/transport'
+import type { ImageResultPayload } from '@/shared/agentStream'
+import { AgentDebugChatTransport } from '@/shared/transport'
+import { getMessageText } from '@/shared/utils'
+import { API } from '@/shared/api'
 import style from './index.module.less'
 
 const { TextArea } = Input
-
-const getMessageText = (parts: { type: string; text?: string }[]) =>
-  parts
-    .filter((p): p is { type: 'text'; text: string } => p.type === 'text')
-    .map((p) => p.text)
-    .join('')
 
 // ── 附件类型 ──────────────────────────────────────────────────────────────────
 
@@ -57,7 +53,7 @@ const OpenAi = () => {
   const transport = useMemo(
     () =>
       new AgentDebugChatTransport({
-        api: 'http://localhost:3015/openAi/chat',
+        api: API.chat,
         onImageResult: (data) => {
           const lastAi = messagesRef.current.filter((m) => m.role === 'assistant').at(-1)
           if (lastAi) {

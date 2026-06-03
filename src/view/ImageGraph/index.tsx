@@ -12,11 +12,12 @@ import {
 } from '@/view/Agent/shared'
 import { AgentDebugChatTransport } from '@/view/Agent/transport'
 import { RunTracePanel } from '@/view/Agent/trace-panel'
+import { API } from '@/shared/api'
 import style from './index.module.less'
 
 const { TextArea } = Input
 
-const IMAGE_GRAPH_API_URL = 'http://localhost:3015/openAi/image-graph'
+const IMAGE_GRAPH_API_URL = API.imageGraph
 
 type ImageSize = '1024x1024' | '1024x1536' | '1536x1024'
 type ImageQuality = 'low' | 'medium' | 'high'

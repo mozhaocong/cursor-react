@@ -13,11 +13,12 @@ import {
 } from '@/view/Agent/shared'
 import { AgentDebugChatTransport } from '@/view/Agent/transport'
 import { RunTracePanel } from '@/view/Agent/trace-panel'
+import { API } from '@/shared/api'
 import style from './index.module.less'
 
 const { TextArea } = Input
 
-const MULTI_AGENT_API_URL = 'http://localhost:3015/openAi/multi-agent'
+const MULTI_AGENT_API_URL = API.multiAgent
 
 /** Multi-Agent 示例演示场景 */
 const DEMO_CASES = [

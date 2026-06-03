@@ -14,9 +14,10 @@ import {
 import JsonViewer from '@/view/Agent/json-viewer/JsonViewer'
 import { memo, useCallback, useEffect, useState } from 'react'
 
+import { API } from '@/shared/api'
 import style from './index.module.less'
 
-const BASE = 'http://localhost:3015'
+const BASE = API.qdrantBase
 
 interface CollectionInfo {
   name: string

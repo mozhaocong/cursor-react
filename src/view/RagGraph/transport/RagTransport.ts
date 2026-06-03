@@ -1,4 +1,4 @@
-import type { AgentRunTrace, TokenUsageStats, TraceStep } from '@/view/Agent/shared'
+import type { AgentRunTrace, AgentStreamLine, TokenUsageStats, TraceStep } from '@/shared/agentStream'
 
 export interface RetrievedDoc {
   id: string | number
@@ -23,12 +23,6 @@ export interface RagStreamCallbacks {
   onDone: () => void
   onError: (msg: string) => void
 }
-
-type NdjsonLine =
-  | { type: 'text'; delta: string }
-  | { type: 'trace_step'; step: TraceStep }
-  | { type: 'trace_usage'; usage: TokenUsageStats }
-  | { type: 'trace_final'; trace: AgentRunTrace }
 
 export async function streamRagGraph(
   api: string,
@@ -72,7 +66,7 @@ export async function streamRagGraph(
       const trimmed = line.trim()
       if (!trimmed) continue
       try {
-        const parsed = JSON.parse(trimmed) as NdjsonLine
+        const parsed = JSON.parse(trimmed) as AgentStreamLine
         if (parsed.type === 'text') {
           callbacks.onText(parsed.delta)
         } else if (parsed.type === 'trace_step') {
